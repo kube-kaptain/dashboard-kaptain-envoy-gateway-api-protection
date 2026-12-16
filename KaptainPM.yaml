@@ -1,0 +1,10 @@
+apiVersion: kaptain.org/1.39
+kind: kubernetes-bundle-resources
+
+spec:
+  layers:
+    - layerset-cluster-use-project:[1.1]
+  global:
+    release:
+      versioning:
+        maxParts: '2'
