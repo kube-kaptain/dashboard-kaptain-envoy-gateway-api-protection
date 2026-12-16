@@ -1,0 +1,38 @@
+# A ceiling on how fast reports may arrive on the agents' route, whoever
+# sends them. Past it Envoy Gateway answers 429 and the api is not troubled.
+#
+# It is counted by each proxy by itself, with nothing shared between them, so
+# the ceiling in all is this limit times the number of proxies running.
+#
+# An agent reports once a sample period, and once more when something it
+# watches changes. The default leaves a great deal of room above that.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: ${ProjectName}
+  namespace: ${Environment}
+  labels:
+    app: ${ProjectName}
+    app.kubernetes.io/name: ${ProjectName}
+    app.kubernetes.io/version: "${Version}"
+    app.kubernetes.io/managed-by: Kaptain
+    app.kubernetes.io/part-of: ${ProductName}
+    kaptain.org/environment: ${Environment}
+    kaptain.org/product: ${ProductName}
+    kaptain.org/project-name: ${ProjectName}
+    kaptain.org/version: "${Version}"
+    kaptain.org/owner: kube-kaptain
+  annotations:
+    kaptain.org/source-repository: kube-kaptain/dashboard-kaptain-envoy-gateway-api-protection
+    kaptain.org/generated-by: Hand-authored
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: ${DashboardKaptainEnvoyGatewayApiProtection/RouteName}
+  rateLimit:
+    local:
+      rules:
+        - limit:
+            requests: ${DashboardKaptainEnvoyGatewayApiProtection/RateLimitRequests}
+            unit: ${DashboardKaptainEnvoyGatewayApiProtection/RateLimitUnit}

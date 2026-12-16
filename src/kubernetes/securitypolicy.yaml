@@ -1,0 +1,55 @@
+# Stands in front of the route agents push their reports on, so that a
+# request has to get past Envoy Gateway before it reaches the api at all.
+# Two things are asked of it, and both must hold:
+#
+#   - It comes from an address on the list. Anything else is refused.
+#   - It carries the edge key, in a header of its own. The key is one, shared
+#     by every agent, and is not the token an agent proves its environment
+#     with: that travels in Authorization, and the api checks it.
+#
+# The key is taken off the request before it is passed on, so the api never
+# sees it.
+#
+# The address checked is the one Envoy Gateway takes to be the client's. Behind
+# a load balancer that is only right if the gateway has been told how to find
+# it: see ClientIPDetection in Envoy Gateway's ClientTrafficPolicy.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: ${ProjectName}
+  namespace: ${Environment}
+  labels:
+    app: ${ProjectName}
+    app.kubernetes.io/name: ${ProjectName}
+    app.kubernetes.io/version: "${Version}"
+    app.kubernetes.io/managed-by: Kaptain
+    app.kubernetes.io/part-of: ${ProductName}
+    kaptain.org/environment: ${Environment}
+    kaptain.org/product: ${ProductName}
+    kaptain.org/project-name: ${ProjectName}
+    kaptain.org/version: "${Version}"
+    kaptain.org/owner: kube-kaptain
+  annotations:
+    kaptain.org/source-repository: kube-kaptain/dashboard-kaptain-envoy-gateway-api-protection
+    kaptain.org/generated-by: Hand-authored
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: ${DashboardKaptainEnvoyGatewayApiProtection/RouteName}
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: listed-addresses
+        action: Allow
+        principal:
+          clientCIDRs: [${DashboardKaptainEnvoyGatewayApiProtection/AllowedCidrs}]
+  apiKeyAuth:
+    credentialRefs:
+      - group: ""
+        kind: Secret
+        name: ${ProjectName}
+    extractFrom:
+      - headers:
+          - x-dashboard-kaptain-edge-key
+    sanitize: true
