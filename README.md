@@ -46,11 +46,11 @@ parse.
 
 With defaults:
 
-| Token                                                        | Default                    | What it is                                  |
-|--------------------------------------------------------------|----------------------------|---------------------------------------------|
-| `DashboardKaptainEnvoyGatewayApiProtection/RouteName`        | `dashboard-kaptain-ingest` | The HTTPRoute to protect                    |
-| `DashboardKaptainEnvoyGatewayApiProtection/RateLimitRequests` | `600`                     | How many reports, from everyone together    |
-| `DashboardKaptainEnvoyGatewayApiProtection/RateLimitUnit`    | `Minute`                   | In each `Second`, `Minute` or `Hour`        |
+| Token                                                         | Default                        | What it is                               |
+|---------------------------------------------------------------|--------------------------------|------------------------------------------|
+| `DashboardKaptainEnvoyGatewayApiProtection/RouteName`         | `dashboard-kaptain-api-ingest` | The HTTPRoute to protect                 |
+| `DashboardKaptainEnvoyGatewayApiProtection/RateLimitRequests` | `600`                          | How many reports, from everyone together |
+| `DashboardKaptainEnvoyGatewayApiProtection/RateLimitUnit`     | `Minute`                       | In each `Second`, `Minute` or `Hour`     |
 
 The rate limit is counted by each proxy by itself, so the ceiling in all is
 the limit times the number of proxies.
