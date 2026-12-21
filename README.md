@@ -7,8 +7,8 @@ bundle to deploy with the product.
 ## What It Does
 
 Agents push their reports to
-[dashboard-kaptain-product](https://github.com/kube-kaptain/dashboard-kaptain-product)
-on a route of their own, which is often open to the internet. Without this
+[dashboard-kaptain-api](https://github.com/kube-kaptain/dashboard-kaptain-api)
+on its `/api/v1/ingest` route, which is often open to the internet. Without this
 bundle the api is the only thing that checks who is calling. With it, a
 request has to get past Envoy Gateway first:
 
